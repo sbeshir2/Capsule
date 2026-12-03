@@ -38,3 +38,33 @@ export const deleteItem = id =>
 // Only the piece's notes - the rest of the piece stays as it is
 export const saveNotes = (id, notes) =>
   request(`/api/items/${id}/notes`, { method: 'PATCH', body: JSON.stringify({ notes }) });
+
+const send = (method, body) => ({ method, body: body === undefined ? undefined : JSON.stringify(body) });
+
+// Saved outfits: { outfit_id, name, occasion, item_ids }
+export const getOutfits = () => request('/api/outfits');
+export const addOutfit = outfit => request('/api/outfits', send('POST', outfit));
+export const updateOutfit = (id, outfit) => request(`/api/outfits/${id}`, send('PUT', outfit));
+export const deleteOutfit = id => request(`/api/outfits/${id}`, send('DELETE'));
+
+// Wearing: logs pieces as worn on a day ("YYYY-MM-DD"); with outfit_id it
+// also goes on the planner for that day. Returns { logged, items }.
+export const wearPieces = (date, itemIds, outfitId) =>
+  request('/api/wear', send('POST', { date, item_ids: itemIds, outfit_id: outfitId || undefined }));
+// [{ item_id, wears, last_worn }] since a day
+export const getWears = since => request(`/api/wears?since=${since}`);
+
+// Planner: { events: [{ event_id, date, title, time }], plans: [{ date, outfit_id }] }
+export const getPlanner = (from, to) => request(`/api/planner?from=${from}&to=${to}`);
+export const addEvent = event => request('/api/planner/events', send('POST', event));
+export const deleteEvent = id => request(`/api/planner/events/${id}`, send('DELETE'));
+export const planOutfit = (date, outfitId) => request(`/api/planner/plans/${date}`, send('PUT', { outfit_id: outfitId }));
+export const clearPlan = date => request(`/api/planner/plans/${date}`, send('DELETE'));
+
+// Wishlist: { items, moved_count }
+export const getWishlist = () => request('/api/wishlist');
+export const addWish = wish => request('/api/wishlist', send('POST', wish));
+export const updateWish = (id, wish) => request(`/api/wishlist/${id}`, send('PUT', wish));
+export const setPriceAlert = (id, on) => request(`/api/wishlist/${id}/alert`, send('PATCH', { on }));
+export const moveWishToCloset = id => request(`/api/wishlist/${id}/move`, send('POST'));
+export const deleteWish = id => request(`/api/wishlist/${id}`, send('DELETE'));

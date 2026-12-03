@@ -11,31 +11,7 @@ import { motion } from 'motion/react';
 import { addItem, updateItem } from '../api.js';
 import { CATEGORIES, SEASONS, COLORS, categoryOf, colorHex } from '../closetOptions.js';
 import Picker from './Picker.jsx';
-
-const MAX_PHOTO_SIDE = 1200; // photos are shrunk to this many pixels before upload
-
-// Shrinks a chosen photo in the browser and returns it as text
-// ("data:image/jpeg;base64,...") that can be sent to the server as JSON.
-function shrinkPhoto(file) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(1, MAX_PHOTO_SIDE / Math.max(img.width, img.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL('image/jpeg', 0.85));
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error('That file could not be read as a photo.'));
-    };
-    img.src = url;
-  });
-}
+import { shrinkPhoto } from '../photo.js';
 
 export default function ItemForm({ item, onSaved, onClose }) {
   const editing = Boolean(item);

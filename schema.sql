@@ -99,15 +99,46 @@ CREATE TABLE outfit_calendar (
     FOREIGN KEY (outfit_id) REFERENCES outfits(outfit_id) ON DELETE CASCADE
 );
 CREATE TABLE wishlist (
-    -- Wishlist & Shopping List 
+    -- Wishlist & Shopping List
     wish_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     item_name VARCHAR(100) NOT NULL,
+    brand VARCHAR(50),
+    category VARCHAR(20) NOT NULL DEFAULT 'tops',
+    -- same categories as clothing_items, used when it moves to the closet
+    color VARCHAR(30),
     store_url VARCHAR(255),
+    image_url VARCHAR(255),
     price DECIMAL(8, 2),
     priority ENUM('low', 'medium', 'high') DEFAULT 'medium',
+    notes VARCHAR(500),
+    price_alert BOOLEAN NOT NULL DEFAULT FALSE,
+    moved_at TIMESTAMP NULL,
+    -- set when "Bought? Move to closet" copies it into clothing_items
     added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+CREATE TABLE planner_events (
+    -- Events on the Planner calendar ("Team meeting 2 PM")
+    event_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    event_date DATE NOT NULL,
+    title VARCHAR(100) NOT NULL,
+    event_time TIME NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX (user_id, event_date),
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+CREATE TABLE wear_log (
+    -- One row per piece per day it was worn ("Wear this"), for Analytics
+    log_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    item_id INT NOT NULL,
+    worn_on DATE NOT NULL,
+    UNIQUE (item_id, worn_on),
+    INDEX (user_id, worn_on),
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (item_id) REFERENCES clothing_items(item_id) ON DELETE CASCADE
 );
 -- Dummy Data for the user tables 
 -- (hashes are sample bcrypt strings, not real passwords)

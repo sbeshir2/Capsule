@@ -10,7 +10,8 @@
 //   GET  /auth/google/callback -> Google sends the user back here
 //   GET  /auth/apple           -> placeholder ("coming soon")
 //   GET  /app/...              -> the signed-in React app (client/, needs a session)
-//   /api/...                   -> data for the React app (closetApi.js)
+//   /api/...                   -> data for the React app (closetApi.js,
+//                                 plannerApi.js, wishlistApi.js)
 //   GET  /uploads/<file>       -> a closet photo (only for the user who owns it)
 //
 // Run:  npm install   then   node server.js
@@ -27,6 +28,8 @@ const fs = require('fs');                   // checks whether the React app has 
 const bcrypt = require('bcryptjs');         // hashes and checks passwords
 const pool = require('./db');               // MySQL connection pool (db.js)
 const closetApi = require('./closetApi');   // /api routes used by the React app
+const plannerApi = require('./plannerApi'); // /api outfits, planner, wear log
+const wishlistApi = require('./wishlistApi'); // /api wishlist
 const passport = require('passport');       // handles "Sign in with ..." (OAuth) logins
 const GoogleStrategy = require('passport-google-oauth20').Strategy; // Google's OAuth 2.0 login
 
@@ -482,8 +485,12 @@ app.get('/auth/apple', (req, res) => {
 // The React code lives in client/src. `npm run build` turns it into
 // plain files in client/dist, and Express serves those at /app.
 
-// Data routes: /api/me, /api/items ... (see closetApi.js)
-app.use('/api', closetApi.router);
+// Data routes for the React app. closetApi goes last because it answers
+// "not found" for any /api address nobody else handled.
+//   plannerApi.js  -> /api/outfits, /api/wear, /api/wears, /api/planner
+//   wishlistApi.js -> /api/wishlist
+//   closetApi.js   -> /api/me, /api/items
+app.use('/api', plannerApi.router, wishlistApi.router, closetApi.router);
 
 // Closet photos. File names start with "u<user id>-", and a user can
 // only open their own.
