@@ -65,3 +65,29 @@ export function costPerWear(item) {
   return price / worn;
 }
 export const money = n => `$${Number(n).toFixed(2)}`;
+// "$2,129" - whole dollars with commas, for totals and wishlist prices
+export const dollars = n => `$${Math.round(Number(n) || 0).toLocaleString('en-US')}`;
+
+// Colors that go with almost anything (used by Analytics and the Wishlist)
+export const NEUTRALS = ['black', 'white', 'off-white', 'cream', 'beige', 'gray', 'grey',
+  'light brown', 'brown', 'navy', 'tan', 'camel', 'ivory', 'charcoal'];
+export const isNeutral = color => NEUTRALS.includes(String(color || '').toLowerCase());
+
+// Which categories a piece is worn together with ("pairs with 10 pieces you own")
+export const PAIRS_WITH = {
+  tops: ['bottoms', 'outerwear', 'shoes', 'accessories'],
+  bottoms: ['tops', 'outerwear', 'shoes', 'accessories'],
+  dress: ['outerwear', 'shoes', 'accessories'],
+  outerwear: ['tops', 'bottoms', 'dress', 'shoes'],
+  shoes: ['tops', 'bottoms', 'dress', 'outerwear'],
+  accessories: ['tops', 'bottoms', 'dress', 'outerwear', 'shoes']
+};
+export const pairsWithCount = (category, items) =>
+  items.filter(i => (PAIRS_WITH[category] || []).includes(categoryOf(i))).length;
+
+// Average cost per wear across the closet (total paid ÷ total wears)
+export function closetCostPerWear(items) {
+  const paid = items.reduce((s, i) => s + (Number(i.price) || 0), 0);
+  const wears = items.reduce((s, i) => s + (Number(i.times_worn) || 0), 0);
+  return wears ? paid / wears : null;
+}

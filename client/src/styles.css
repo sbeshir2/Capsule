@@ -660,11 +660,6 @@ button, input, select { font: inherit; color: inherit; }
   .item-photo img, .tab, .tab-count, .picker-arrow { transition: none; }
 }
 
-/* ---------- Screens that aren't built yet ---------- */
-.soon { padding-top: 64px; max-width: 560px; }
-.soon .page-title { margin-top: 6px; font-style: italic; }
-.soon-text { margin: 10px 0 26px; font-size: 15px; color: #555; }
-
 /* ---------- Smaller screens ---------- */
 @media (max-width: 1200px) {
   .closet-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 20px; }

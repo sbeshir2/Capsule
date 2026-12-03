@@ -8,8 +8,10 @@
 //   Motion (motion)   - cards sliding into place when the filters change,
 //                       and the black highlight gliding between categories
 import { useEffect, useMemo, useState } from 'react';
-import { Dialog, Toast, ToggleGroup } from 'radix-ui';
+import { useSearchParams } from 'react-router-dom';
+import { Dialog, ToggleGroup } from 'radix-ui';
 import { AnimatePresence, motion } from 'motion/react';
+import { useNotify } from '../notify.jsx';
 import { getItems, deleteItem, saveNotes } from '../api.js';
 import { CATEGORIES, SEASONS, categoryOf, colorHex, costPerWear } from '../closetOptions.js';
 import ItemCard from '../components/ItemCard.jsx';
@@ -62,12 +64,16 @@ export default function Closet() {
   const [sort, setSort] = useState('newest');
   const [category, setCategory] = useState('all');
 
-  // The pop-up form: null = closed, 'new' = adding, or the item being edited
-  const [formFor, setFormFor] = useState(null);
+  // The pop-up form: null = closed, 'new' = adding, or the item being edited.
+  // /app/closet?add=1 (from Today's "+ Add a piece") opens it straight away.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [formFor, setFormFor] = useState(searchParams.get('add') ? 'new' : null);
+  useEffect(() => {
+    if (searchParams.get('add')) setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   // The short message in the bottom corner ("Added to your closet")
-  const [toast, setToast] = useState(null);
-  const notify = text => setToast({ text, id: Date.now() });
+  const notify = useNotify();
 
   useEffect(() => {
     getItems()
@@ -222,18 +228,6 @@ export default function Closet() {
           )}
         </AnimatePresence>
       </Dialog.Root>
-
-      {/* Radix Toast: shows in the bottom corner, hides itself after a few
-          seconds, and can be swiped away. A new message replaces the old one. */}
-      {toast && (
-        <Toast.Root key={toast.id} className="toast" duration={3500}>
-          <Toast.Description className="toast-text">{toast.text}</Toast.Description>
-          <Toast.Close className="toast-close" aria-label="Dismiss">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </Toast.Close>
-        </Toast.Root>
-      )}
     </section>
   );
 }

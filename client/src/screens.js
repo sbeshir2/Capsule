@@ -1,6 +1,5 @@
 // screens.js - the screens in the top navigation, in wireframe order.
-// To build the next screen: make a page in src/pages, then swap it in
-// for <ComingSoon /> in App.jsx.
+// Each one has a page in src/pages and a <Route> in App.jsx.
 export const SCREENS = [
   { path: 'today',     label: 'Today',          about: 'Today’s outfit, picked for the weather and your calendar.' },
   { path: 'closet',    label: 'The Closet',     about: 'Every piece you own, in one place.' },

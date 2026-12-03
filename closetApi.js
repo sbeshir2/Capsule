@@ -18,6 +18,7 @@ const fs = require('fs/promises');
 const path = require('path');
 const crypto = require('crypto');
 const pool = require('./db');
+const { waitForDatabase } = require('./dbUpgrades');
 
 const router = express.Router();
 
@@ -29,25 +30,6 @@ const MAX_NOTES = 2000;                     // characters
 const ITEM_COLUMNS =
   'item_id, name, category, color, brand, season, image_url, price, times_worn, notes, created_at';
 
-// ---------------------------------------------------------------------
-// Database upgrade: the "notes" column
-// ---------------------------------------------------------------------
-// Databases made from an older schema.sql don't have clothing_items.notes
-// yet. This adds it once, the first time the server starts, so nobody has
-// to run anything by hand. Routes wait for it before touching the table.
-const notesColumnReady = (async () => {
-  const [rows] = await pool.query(
-    `SELECT 1 FROM information_schema.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'clothing_items' AND COLUMN_NAME = 'notes'`
-  );
-  if (rows.length === 0) {
-    await pool.query('ALTER TABLE clothing_items ADD COLUMN notes TEXT NULL AFTER times_worn');
-    console.log('Database: added the "notes" column to clothing_items');
-  }
-})();
-// Log a failure here; the routes report it to the user when they run
-notesColumnReady.catch(err => console.error('Could not add the notes column:', err.message));
-
 // Read JSON bodies (photos make them bigger than Express's 100kb default)
 router.use(express.json({ limit: '8mb' }));
 
@@ -58,11 +40,8 @@ router.use((req, res, next) => {
   res.status(401).json({ error: 'Please log in.' });
 });
 
-// Make sure the notes column exists before any closet query runs
-router.use((req, res, next) => {
-  notesColumnReady.then(() => next(), () =>
-    res.status(500).json({ error: 'The closet database needs updating. Check the server log.' }));
-});
+// Make sure older databases have been upgraded (see dbUpgrades.js)
+router.use(waitForDatabase);
 
 // ---------------------------------------------------------------------
 // Helpers
@@ -277,4 +256,8 @@ router.use((err, req, res, next) => {
   next(err);
 });
 
-module.exports = { router, UPLOAD_DIR };
+// The helpers are shared with plannerApi.js and wishlistApi.js
+module.exports = {
+  router, UPLOAD_DIR, CATEGORIES, SEASONS, ITEM_COLUMNS,
+  savePhoto, removePhoto, findItem, safe
+};
