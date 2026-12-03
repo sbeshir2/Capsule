@@ -10,3 +10,5 @@ uploads/
 
 # Full-size, uncropped quiz photos (kept on this computer for re-cropping)
 quiz-photo-originals/
+
+.claude/
